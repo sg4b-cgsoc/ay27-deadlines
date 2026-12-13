@@ -8,9 +8,9 @@
   <style>
     :root{
       --navy:#063d73; --navy2:#0b4f8f; --ink:#10213d; --muted:#58708d;
-      --bg:#eef5fb; --line:#d7e5f2; --L100:#ef476f; --H100:#1686ef;
-      --X100:#f0ad00; --F100:#ff6818; --C:#6b42d9; --S100:#16a557;
-      --W100:#11a4ad; --shadow:0 8px 26px rgba(13,56,99,.11);
+      --bg:#eef5fb; --line:#d7e5f2; --L400:#ef476f; --H400:#1686ef;
+      --X200:#f0ad00; --Wseries:#11a4ad; --WFA:#6b42d9; --ADMIN:#64748b;
+      --shadow:0 8px 26px rgba(13,56,99,.11);
     }
     *{box-sizing:border-box}
     body{
@@ -24,30 +24,47 @@
     header{
       background:linear-gradient(135deg,#063463,#07508d);
       color:#fff;border-radius:22px;padding:22px 28px 18px;box-shadow:var(--shadow);
-      display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center;
+      display:grid;grid-template-columns:1fr;align-items:center;
     }
-    .side-note{font-weight:800;line-height:1.25;color:#8ee7ff;font-size:clamp(14px,1.4vw,22px)}
-    .side-note.right{text-align:right}
     .title{text-align:center}
     h1{margin:0;font-size:clamp(34px,5.4vw,78px);line-height:.95;letter-spacing:-.04em}
     h1 span{color:#ffd231}
     .subtitle{margin-top:10px;font-size:clamp(13px,1.25vw,20px);font-weight:700;opacity:.95}
     .todaybar{
       margin:14px 0 16px;background:#fff;border:1px solid var(--line);border-radius:16px;
-      padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;
+      padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px 18px;flex-wrap:wrap;
       box-shadow:0 5px 18px rgba(13,56,99,.06);font-weight:800;
     }
     .todaybar .date{color:var(--navy2)}
     .todaybar .hint{color:var(--muted);font-weight:700;font-size:14px}
+    .toggle-wrap{
+      display:inline-flex;align-items:center;gap:9px;cursor:pointer;user-select:none;
+      font-size:13px;font-weight:850;color:var(--ink);white-space:nowrap;
+      background:#f3f7fb;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 7px;
+      transition:background .15s ease,border-color .15s ease;
+    }
+    .toggle-wrap:hover{background:#eaf2fa;border-color:#bfd6ec}
+    .toggle-wrap input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+    .toggle-track{
+      position:relative;width:36px;height:20px;border-radius:999px;background:#cbd5e1;
+      transition:background .18s ease;flex-shrink:0;
+    }
+    .toggle-track::after{
+      content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;
+      background:#fff;box-shadow:0 1px 3px rgba(16,33,61,.25);transition:transform .18s ease;
+    }
+    .toggle-wrap input:checked + .toggle-track{background:var(--ADMIN)}
+    .toggle-wrap input:checked + .toggle-track::after{transform:translateX(16px)}
+    .toggle-wrap input:focus-visible + .toggle-track{outline:2px solid var(--navy2);outline-offset:2px}
     .months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
     .month{
       background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:20px;
       overflow:hidden;box-shadow:var(--shadow);min-height:100%;
     }
-    .month h2{margin:0;color:#fff;text-align:center;font-size:clamp(28px,3vw,46px);letter-spacing:.02em;padding:8px 12px 10px}
-    .month[data-month="10"] h2{background:linear-gradient(90deg,#ff6a00,#ff842f)}
-    .month[data-month="11"] h2{background:linear-gradient(90deg,#ed294a,#f04463)}
-    .month[data-month="12"] h2{background:linear-gradient(90deg,#0c6dc3,#1988df)}
+    .month h2{margin:0;color:#fff;text-align:center;font-size:clamp(24px,2.5vw,42px);letter-spacing:.02em;padding:10px 12px 11px;white-space:nowrap}
+    .month[data-period="jan"] h2{background:linear-gradient(90deg,#ff6a00,#ff842f)}
+    .month[data-period="feb"] h2{background:linear-gradient(90deg,#ed294a,#f04463)}
+    .month[data-period="mar-apr"] h2{background:linear-gradient(90deg,#0c6dc3,#1988df)}
     .cards{padding:10px;display:grid;gap:8px}
     .card{
       position:relative;display:grid;grid-template-columns:88px minmax(0,1fr);
@@ -60,7 +77,12 @@
     .card.done .task-title{text-decoration:line-through}
     .datebox{text-align:center;border-right:1px solid rgba(16,33,61,.1);padding-right:10px}
     .day{font-size:38px;line-height:.9;font-weight:950;letter-spacing:-.04em}
+    .day.range-days{font-size:23px;line-height:1.05;letter-spacing:-.04em;white-space:nowrap}
     .mon{font-size:16px;font-weight:950;margin-top:5px}
+    .time{font-size:11px;font-weight:800;color:var(--muted);margin-top:4px;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
+    .datebox.range{display:flex;flex-direction:column;justify-content:center;gap:3px}
+    .datebox.range .range-start{font-size:18px;line-height:1.05;font-weight:950;letter-spacing:-.03em;white-space:nowrap}
+    .datebox.range .range-end{font-size:15px;line-height:1.05;font-weight:900;color:var(--muted);white-space:nowrap}
     /* The title gets the full card width; countdown and Done share the lower row. */
     .task-main{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:8px;align-items:center}
     .topline{grid-column:1 / -1;display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px;min-width:0}
@@ -76,17 +98,15 @@
     .card.past .days.overdue{background:#e1e6eb;color:#596779}
     .done-wrap{grid-column:2;grid-row:2;justify-self:end;display:flex;align-items:center;gap:7px;font-weight:900;white-space:nowrap}
     .done-wrap input{width:24px;height:24px;accent-color:var(--navy2);cursor:pointer}
-    .L100{background:linear-gradient(90deg,rgba(239,71,111,.08),rgba(239,71,111,.03))}
-    .H100{background:linear-gradient(90deg,rgba(22,134,239,.08),rgba(22,134,239,.03))}
-    .X100{background:linear-gradient(90deg,rgba(240,173,0,.10),rgba(240,173,0,.03))}
-    .F100{background:linear-gradient(90deg,rgba(255,104,24,.09),rgba(255,104,24,.03))}
-    .Cseries{background:linear-gradient(90deg,rgba(107,66,217,.09),rgba(107,66,217,.03))}
-    .S100{background:linear-gradient(90deg,rgba(22,165,87,.09),rgba(22,165,87,.03))}
-    .W100{background:linear-gradient(90deg,rgba(17,164,173,.09),rgba(17,164,173,.03))}
-    .course.L100{background:var(--L100)} .course.H100{background:var(--H100)}
-    .course.X100{background:var(--X100)} .course.F100{background:var(--F100)}
-    .course.Cseries{background:var(--C)} .course.S100{background:var(--S100)}
-    .course.W100{background:var(--W100)}
+    .L400{background:linear-gradient(90deg,rgba(239,71,111,.08),rgba(239,71,111,.03))}
+    .H400{background:linear-gradient(90deg,rgba(22,134,239,.08),rgba(22,134,239,.03))}
+    .X200{background:linear-gradient(90deg,rgba(240,173,0,.10),rgba(240,173,0,.03))}
+    .Wseries{background:linear-gradient(90deg,rgba(17,164,173,.09),rgba(17,164,173,.03))}
+    .WFA{background:linear-gradient(90deg,rgba(107,66,217,.09),rgba(107,66,217,.03))}
+    .ADMIN{background:linear-gradient(90deg,rgba(100,116,139,.10),rgba(100,116,139,.03))}
+    .course.L400{background:var(--L400)} .course.H400{background:var(--H400)}
+    .course.X200{background:var(--X200)} .course.Wseries{background:var(--Wseries)}
+    .course.WFA{background:var(--WFA)} .course.ADMIN{background:var(--ADMIN)}
     .motivation{
       margin:14px 14px 18px;min-height:160px;display:grid;place-items:center;text-align:center;
       color:#4c9ce5;font-weight:900;font-size:clamp(24px,2.8vw,44px);line-height:1.1;font-style:italic;
@@ -97,38 +117,48 @@
     .legend-title{font-weight:950;background:var(--navy);color:#fff;padding:8px 12px;border-radius:10px}
     .chip{color:#fff;font-weight:900;border-radius:9px;padding:6px 11px}
     .instructions{margin-top:12px;color:var(--muted);font-weight:750;font-size:14px}
-    button{appearance:none;border:0;background:#eaf3fb;color:var(--navy2);font-weight:850;padding:8px 12px;border-radius:9px;cursor:pointer;margin-left:auto}
+    .footnote{margin-top:8px;color:#7a8fa6;font-weight:600;font-size:12px;line-height:1.4}
+    button{appearance:none;border:0;background:#eaf3fb;color:var(--navy2);font-weight:850;padding:8px 12px;border-radius:9px;cursor:pointer;margin-left:auto;transition:background .15s ease,color .15s ease}
+    button:hover{background:#dcecf9}
+    button.confirming{background:#ffe4e7;color:#a31f35}
+    button.confirming:hover{background:#ffd2d8}
     @media (max-width:980px){
-      header{grid-template-columns:1fr}.side-note{display:none}
-      .months{grid-template-columns:1fr}.card{grid-template-columns:72px minmax(0,1fr)}
-      .day{font-size:32px}.motivation{min-height:100px}
+      .months{grid-template-columns:1fr}.card{grid-template-columns:78px minmax(0,1fr)}
+      .day{font-size:32px}.day.range-days{font-size:20px}.motivation{min-height:100px}
     }
     @media (max-width:560px){
       .page{padding:8px} header{border-radius:16px;padding:18px 14px}
       .todaybar{align-items:flex-start;flex-direction:column}
-      .card{grid-template-columns:62px minmax(0,1fr);gap:10px}
+      .card{grid-template-columns:70px minmax(0,1fr);gap:10px}
+      .day.range-days{font-size:18px}
+      .time{font-size:10px}
+      .datebox.range .range-start{font-size:15px}
+      .datebox.range .range-end{font-size:13px}
       .task-main{column-gap:8px}.topline{gap:7px}.task-title{flex-basis:120px}.days{min-width:74px}
     }
     @media print{
       body{background:#fff}.page{max-width:none;padding:0}
-      header,.month,.footer,.todaybar{box-shadow:none}button{display:none}
+      header,.month,.footer,.todaybar{box-shadow:none}button,.toggle-wrap{display:none}
     }
   </style>
 </head>
 <body>
   <main class="page">
     <header>
-      <div class="side-note">Plan.<br>Prepare.<br>Succeed.</div>
       <div class="title">
         <h1>CGSOC <span>DEADLINES</span></h1>
-        <div class="subtitle">SG4B · AY27 · Track due dates, countdowns, and completion from October through December.</div>
+        <div class="subtitle">SG4B (Team 4, Non-Eagle Owl) · AY27 · Track due dates, countdowns, and completion from January through April.</div>
       </div>
-      <div class="side-note right">Count Down.<br>Stay Ahead.</div>
     </header>
 
     <div class="todaybar">
       <div>Today: <span class="date" id="today"></span></div>
       <div class="hint">Days Out updates automatically each day. Completed checks are saved on this device.</div>
+      <label class="toggle-wrap">
+        <input type="checkbox" id="toggle-admin" role="switch" aria-label="Show Admin &amp; Briefs" />
+        <span class="toggle-track" aria-hidden="true"></span>
+        <span>Show Admin &amp; Briefs</span>
+      </label>
     </div>
 
     <section class="months" id="months"></section>
@@ -136,45 +166,69 @@
     <footer class="footer">
       <div class="legend">
         <span class="legend-title">Course Colors</span>
-        <span class="chip" style="background:var(--L100)">L100</span>
-        <span class="chip" style="background:var(--H100)">H100</span>
-        <span class="chip" style="background:var(--X100)">X100</span>
-        <span class="chip" style="background:var(--F100)">F100</span>
-        <span class="chip" style="background:var(--C)">C-series</span>
-        <span class="chip" style="background:var(--S100)">S100</span>
-        <span class="chip" style="background:var(--W100)">W100</span>
-        <button id="reset">Reset Done Checks</button>
+        <span class="chip" style="background:var(--Wseries)">W-series</span>
+        <span class="chip" style="background:var(--H400)">H400</span>
+        <span class="chip" style="background:var(--L400)">L400</span>
+        <span class="chip" style="background:var(--X200)">X200</span>
+        <span class="chip" style="background:var(--WFA)">WFA</span>
+        <span class="chip" style="background:var(--ADMIN)">ADMIN</span>
+        <button id="reset" type="button">Reset Done Checks</button>
       </div>
       <div class="instructions">Check an item when it is complete. The countdown is calculated from your device's local date. Past dates are shaded gray. The nearest upcoming unfinished deadline is outlined in yellow.</div>
+      <div class="footnote">Verified against CGSS AY27 Calendar (7 Dec 26) &amp; H400/L400/X200 Advance Sheets. Pending Canvas release of W300/W400/W500 Block Advance Sheets.</div>
     </footer>
   </main>
 
   <script>
-    const deadlines = [
-      {date:"2026-10-05", course:"C300", group:"Cseries", title:"Exam II"},
-      {date:"2026-10-09", course:"L100", group:"L100", title:"Outline"},
-      {date:"2026-10-13", course:"C400", group:"Cseries", title:"Test 1"},
-      {date:"2026-10-15", course:"C400", group:"Cseries", title:"Test 2"},
-      {date:"2026-10-15", course:"H100", group:"H100", title:"Outline"},
-      {date:"2026-10-26", course:"C400", group:"Cseries", title:"Test 3"},
-      {date:"2026-10-26", course:"F100", group:"F100", title:"Part 1 (Essay)"},
-      {date:"2026-10-27", course:"C400", group:"Cseries", title:"Final Exam"},
-      {date:"2026-10-30", course:"X100", group:"X100", title:"Outline"},
-      {date:"2026-11-09", course:"F100T", group:"F100", title:"F100 Test Classroom"},
-      {date:"2026-11-10", course:"L100", group:"L100", title:"Essay Due"},
-      {date:"2026-11-10", course:"S100", group:"S100", title:"Quiz #2"},
-      {date:"2026-11-12", course:"H100", group:"H100", title:"Essay Due"},
-      {date:"2026-11-15", course:"F100", group:"F100", title:"Part 2 (Essay)"},
-      {date:"2026-11-16", course:"S100", group:"S100", title:"Assessment #3"},
-      {date:"2026-11-18", course:"C500", group:"Cseries", title:"Exam"},
-      {date:"2026-11-25", course:"W100", group:"W100", title:"ISP Plan"},
-      {date:"2026-12-04", course:"X100", group:"X100", title:"Essay"},
-      {date:"2026-12-07", course:"W100", group:"W100", title:"Exam"}
+    const coreDeadlines = [
+      {date:"2027-01-08", course:"W319", group:"Wseries", title:"Information Collection Practicum"},
+      {date:"2027-01-11", course:"W349", group:"Wseries", title:"Protection Practicum"},
+      {date:"2027-01-14", course:"W329", group:"Wseries", title:"Targeting Practicum"},
+      {date:"2027-01-15", course:"W339", group:"Wseries", title:"Sustainment Practicum"},
+      {date:"2027-01-19", course:"H400", group:"H400", title:"Outline & Annotated Bibliography", time:"2359"},
+      {date:"2027-01-21", course:"L400", group:"L400", title:"Midpoint CTGL"},
+      {date:"2027-01-29", course:"W400", group:"Wseries", title:"Exam", time:"0830–0930"},
+      {date:"2027-01-29", endDate:"2027-02-05", course:"W419", group:"Wseries", title:"Defensive Ops Planning (MDMP)"},
+      {date:"2027-02-18", course:"L400", group:"L400", title:"Exam Essay", time:"0830"},
+      {date:"2027-02-22", course:"H400", group:"H400", title:"Argumentative Essay", time:"2359"},
+      {date:"2027-02-22", endDate:"2027-03-05", course:"W517", group:"Wseries", title:"Offensive Ops (Plan)"},
+      {date:"2027-03-08", endDate:"2027-03-12", course:"W518", group:"Wseries", title:"Offensive Ops (Prepare)"},
+      {date:"2027-03-22", endDate:"2027-03-26", course:"W519", group:"Wseries", title:"Offensive Ops (Execute)"},
+      {date:"2027-03-29", course:"X200", group:"X200", title:"Oral Board Prep"},
+      {date:"2027-03-30", endDate:"2027-04-02", course:"X200", group:"X200", title:"Oral Board"},
+      {date:"2027-04-02", course:"ADMIN", group:"ADMIN", title:"Student AFT (Window: 2, 5, or 6 Apr — TBD)"},
+      {date:"2027-04-07", course:"WFA", group:"WFA", title:"WFA Term I Begins"}
     ];
 
-    const monthNames={10:"OCTOBER",11:"NOVEMBER",12:"DECEMBER"};
-    const shortMonth={10:"OCT",11:"NOV",12:"DEC"};
-    const storageKey="sg4b-cgsoc-ay27-done-v1";
+    const adminBriefs = [
+      {date:"2027-01-21", course:"ADMIN", group:"ADMIN", title:"Student Levy Brief (Eisenhower)", time:"1330–1500", isBrief:true},
+      {date:"2027-03-08", course:"ADMIN", group:"ADMIN", title:"PCS Brief — All US Students (Eisenhower)", time:"1330–1500", isBrief:true}
+    ];
+
+    const columns = [
+      {
+        id:"jan",
+        label:"JANUARY",
+        months:[1],
+        motivation:"Track It.<br>Execute.<br>Finish Strong!"
+      },
+      {
+        id:"feb",
+        label:"FEBRUARY",
+        months:[2],
+        motivation:"Progress Today.<br>Stronger Tomorrow."
+      },
+      {
+        id:"mar-apr",
+        label:"MARCH – APRIL",
+        months:[3,4],
+        motivation:"Same Team.<br>Bigger Wins.<small>FINISH STRONG · CGSOC</small>"
+      }
+    ];
+
+    const shortMonth={1:"JAN",2:"FEB",3:"MAR",4:"APR"};
+    const storageKey="sg4b-cgsoc-ay27-spring-done-v1";
+    const adminToggleKey="sg4b-cgsoc-ay27-show-admin-v1";
 
     function localMidnight(d=new Date()){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
     function parseLocalDate(iso){const [y,m,d]=iso.split("-").map(Number);return new Date(y,m-1,d)}
@@ -182,14 +236,8 @@
     function loadDone(){
       try{
         const done=JSON.parse(localStorage.getItem(storageKey)||"{}");
-        // Carry forward completion checks when a deadline date or label changes.
         const legacyKeys={
-          "2026-10-08|L100|Outline":"2026-10-09|L100|Outline",
-          "2026-10-23|S100|Quiz #2":"2026-11-10|S100|Quiz #2",
-          "2026-10-26|F100|Part I":"2026-10-26|F100|Part 1 (Essay)",
-          "2026-11-13|F100|Part II":"2026-11-15|F100|Part 2 (Essay)",
-          "2026-11-10|F100T|Comprehensive F100 Test":"2026-11-09|F100T|F100 Test Classroom",
-          "2026-11-25|W100|Individual Staff Product":"2026-11-25|W100|ISP Plan"
+          "2027-04-07|WFA|Warfighting Applications":"2027-04-07|WFA|WFA Term I Begins"
         };
         let migrated=false;
         for(const [oldKey,newKey] of Object.entries(legacyKeys)){
@@ -204,78 +252,155 @@
       }catch{return {}}
     }
     function saveDone(done){localStorage.setItem(storageKey,JSON.stringify(done))}
+    function loadShowAdmin(){
+      try{return localStorage.getItem(adminToggleKey)==="true"}catch{return false}
+    }
+    function saveShowAdmin(val){
+      try{localStorage.setItem(adminToggleKey,val?"true":"false")}catch{}
+    }
     function dateKey(item){return item.date+"|"+item.course+"|"+item.title}
+
+    function parseStartTime(time){
+      if(!time)return null;
+      const m=String(time).match(/^(\d{4})/);
+      return m?Number(m[1]):null;
+    }
+
+    function getVisibleDeadlines(showAdmin){
+      const list=showAdmin?[...coreDeadlines,...adminBriefs]:[...coreDeadlines];
+      return list
+        .map((item,idx)=>({item,idx}))
+        .sort((a,b)=>{
+          const dCmp=a.item.date.localeCompare(b.item.date);
+          if(dCmp!==0)return dCmp;
+          if(Boolean(a.item.isBrief)===Boolean(b.item.isBrief))return a.idx-b.idx;
+          const tA=parseStartTime(a.item.time);
+          const tB=parseStartTime(b.item.time);
+          if(tA!==null&&tB!==null&&tA!==tB)return tA-tB;
+          return a.item.isBrief?1:-1;
+        })
+        .map(x=>x.item);
+    }
+
+    function buildDatebox(item, startDate, endDate){
+      const timeHtml=item.time?`<div class="time">${item.time}</div>`:"";
+      if(item.endDate){
+        const startMon=startDate.getMonth()+1;
+        const endMon=endDate.getMonth()+1;
+        if(startMon===endMon){
+          return `<div class="datebox"><div class="day range-days">${startDate.getDate()}–${endDate.getDate()}</div><div class="mon">${shortMonth[startMon]}</div>${timeHtml}</div>`;
+        }
+        const startLabel=`${startDate.getDate()} ${shortMonth[startMon]}`;
+        const endLabel=`– ${endDate.getDate()} ${shortMonth[endMon]}`;
+        return `<div class="datebox range"><div class="range-start">${startLabel}</div><div class="range-end">${endLabel}</div>${timeHtml}</div>`;
+      }
+      return `<div class="datebox"><div class="day">${startDate.getDate()}</div><div class="mon">${shortMonth[startDate.getMonth()+1]}</div>${timeHtml}</div>`;
+    }
+
+    const adminToggle=document.getElementById("toggle-admin");
+    adminToggle.checked=loadShowAdmin();
+    adminToggle.addEventListener("change",()=>{
+      saveShowAdmin(adminToggle.checked);
+      render();
+    });
 
     function render(){
       const today=localMidnight();
       document.getElementById("today").textContent=today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
 
       const done=loadDone();
-      const futureUnfinished=deadlines
-        .filter(x=>!done[dateKey(x)]&&daysBetween(today,parseLocalDate(x.date))>=0)
+      // Keep the yellow highlight strictly on core academic/AFT deadlines.
+      const futureUnfinished=coreDeadlines
+        .filter(x=>{
+          const end=parseLocalDate(x.endDate||x.date);
+          return !done[dateKey(x)]&&daysBetween(today,end)>=0;
+        })
         .sort((a,b)=>parseLocalDate(a.date)-parseLocalDate(b.date));
       const nextKey=futureUnfinished[0]?dateKey(futureUnfinished[0]):null;
 
-      const months=document.getElementById("months");
-      months.innerHTML="";
+      const visibleDeadlines=getVisibleDeadlines(adminToggle.checked);
+      const monthsEl=document.getElementById("months");
+      monthsEl.innerHTML="";
 
-      [10,11,12].forEach(m=>{
+      columns.forEach(col=>{
         const section=document.createElement("section");
         section.className="month";
-        section.dataset.month=m;
-        section.innerHTML=`<h2>${monthNames[m]}</h2><div class="cards"></div>`;
+        section.dataset.period=col.id;
+        section.innerHTML=`<h2>${col.label}</h2><div class="cards"></div>`;
         const cards=section.querySelector(".cards");
 
-        deadlines.filter(x=>parseLocalDate(x.date).getMonth()+1===m).forEach(item=>{
-          const d=parseLocalDate(item.date);
-          const diff=daysBetween(today,d);
-          const key=dateKey(item);
-          const isDone=!!done[key];
-          const isPast=diff<0;
-          let text,cls="";
-          if(isDone){text="DONE"}
-          else if(diff>1){text=diff+" DAYS"}
-          else if(diff===1){text="1 DAY"}
-          else if(diff===0){text="TODAY";cls="today"}
-          else{text=Math.abs(diff)+" DAYS AGO";cls="overdue"}
+        visibleDeadlines
+          .filter(x=>col.months.includes(parseLocalDate(x.date).getMonth()+1))
+          .forEach(item=>{
+            const start=parseLocalDate(item.date);
+            const end=parseLocalDate(item.endDate||item.date);
+            const diffStart=daysBetween(today,start);
+            const diffEnd=daysBetween(today,end);
+            const key=dateKey(item);
+            const isDone=!!done[key];
+            const isPast=diffEnd<0;
+            const isInProgress=Boolean(item.endDate)&&diffStart<=0&&diffEnd>=0;
 
-          const card=document.createElement("article");
-          card.className=`card ${item.group} ${isDone?"done":""} ${isPast?"past":""} ${key===nextKey?"next":""}`;
-          card.innerHTML=`
-            <div class="datebox"><div class="day">${d.getDate()}</div><div class="mon">${shortMonth[m]}</div></div>
-            <div class="task-main">
-              <div class="topline">
-                <span class="course ${item.group}">${item.course}</span>
-                <span class="task-title">${item.title}</span>
+            let text,cls="";
+            if(isDone){text="DONE"}
+            else if(isInProgress){text="IN PROGRESS";cls="today"}
+            else if(diffStart>1){text=diffStart+" DAYS"}
+            else if(diffStart===1){text="1 DAY"}
+            else if(diffStart===0){text="TODAY";cls="today"}
+            else{
+              const ago=Math.abs(diffEnd);
+              text=ago===1?"1 DAY AGO":ago+" DAYS AGO";
+              cls="overdue";
+            }
+
+            const card=document.createElement("article");
+            card.className=`card ${item.group} ${isDone?"done":""} ${isPast?"past":""} ${!item.isBrief&&key===nextKey?"next":""}`;
+            card.innerHTML=`
+              ${buildDatebox(item,start,end)}
+              <div class="task-main">
+                <div class="topline">
+                  <span class="course ${item.group}">${item.course}</span>
+                  <span class="task-title">${item.title}</span>
+                </div>
+                <div class="countline"><span class="label">Days Out</span><span class="days ${cls}">${text}</span></div>
+                <label class="done-wrap"><input type="checkbox" ${isDone?"checked":""} aria-label="Mark ${item.course} ${item.title} done"><span>Done</span></label>
               </div>
-              <div class="countline"><span class="label">Days Out</span><span class="days ${cls}">${text}</span></div>
-              <label class="done-wrap"><input type="checkbox" ${isDone?"checked":""} aria-label="Mark ${item.course} ${item.title} done"><span>Done</span></label>
-            </div>
-          `;
-          const checkbox=card.querySelector("input");
-          checkbox.addEventListener("change",()=>{
-            const state=loadDone();
-            state[key]=checkbox.checked;
-            if(!checkbox.checked)delete state[key];
-            saveDone(state);render();
+            `;
+            const checkbox=card.querySelector("input");
+            checkbox.addEventListener("change",()=>{
+              const state=loadDone();
+              state[key]=checkbox.checked;
+              if(!checkbox.checked)delete state[key];
+              saveDone(state);render();
+            });
+            cards.appendChild(card);
           });
-          cards.appendChild(card);
-        });
 
         const motivation=document.createElement("div");
         motivation.className="motivation";
-        motivation.innerHTML=m===10?"Track It.<br>Execute.<br>Finish Strong!"
-          :m===11?"Progress Today.<br>Stronger Tomorrow."
-          :"Same Team.<br>Bigger Wins.<small>FINISH STRONG · CGSOC</small>";
+        motivation.innerHTML=col.motivation;
         section.appendChild(motivation);
-        months.appendChild(section);
+        monthsEl.appendChild(section);
       });
     }
 
-    document.getElementById("reset").addEventListener("click",()=>{
-      if(confirm("Clear all completed checks on this device?")){
-        localStorage.removeItem(storageKey);render();
+    const resetBtn=document.getElementById("reset");
+    let resetTimer=null;
+    function disarmReset(){
+      if(resetTimer){clearTimeout(resetTimer);resetTimer=null;}
+      resetBtn.classList.remove("confirming");
+      resetBtn.textContent="Reset Done Checks";
+    }
+    resetBtn.addEventListener("click",()=>{
+      if(!resetBtn.classList.contains("confirming")){
+        resetBtn.classList.add("confirming");
+        resetBtn.textContent="Confirm Reset?";
+        resetTimer=setTimeout(disarmReset,4000);
+        return;
       }
+      disarmReset();
+      localStorage.removeItem(storageKey);
+      render();
     });
 
     render();
