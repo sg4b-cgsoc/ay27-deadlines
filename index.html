@@ -181,13 +181,13 @@
 
   <script>
     const coreDeadlines = [
-      {date:"2027-01-08", course:"W300", group:"Wseries", title:"Test 1 (issued 4 Jan)", time:"2359"},
+      {date:"2027-01-08", course:"W300", group:"Wseries", title:"Test 1", time:"2359"},
       {date:"2027-01-08", course:"W319", group:"Wseries", title:"Information Collection Practicum"},
       {date:"2027-01-11", course:"W349", group:"Wseries", title:"Protection Practicum"},
       {date:"2027-01-14", course:"W329", group:"Wseries", title:"Targeting Practicum"},
       {date:"2027-01-15", course:"W300", group:"Wseries", title:"CTGL", time:"2359"},
       {date:"2027-01-15", course:"W339", group:"Wseries", title:"Sustainment Practicum"},
-      {date:"2027-01-19", course:"W300", group:"Wseries", title:"Test 2 (issued 7 Jan)", time:"2359"},
+      {date:"2027-01-19", course:"W300", group:"Wseries", title:"Test 2", time:"2359"},
       {date:"2027-01-19", course:"H400", group:"H400", title:"Outline & Annotated Bibliography", time:"2359"},
       {date:"2027-01-21", course:"L400", group:"L400", title:"Midpoint CTGL", time:"Time TBD"},
       {date:"2027-01-29", course:"W400", group:"Wseries", title:"Exam", time:"0830–0930"},
@@ -242,6 +242,8 @@
       try{
         const done=JSON.parse(localStorage.getItem(storageKey)||"{}");
         const legacyKeys={
+          "2027-01-08|W300|Test 1 (issued 4 Jan)":"2027-01-08|W300|Test 1",
+          "2027-01-19|W300|Test 2 (issued 7 Jan)":"2027-01-19|W300|Test 2",
           "2027-04-07|WFA|Warfighting Applications":"2027-04-07|WFA|WFA Term I Begins"
         };
         let migrated=false;
