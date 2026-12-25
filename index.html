@@ -174,19 +174,22 @@
         <span class="chip" style="background:var(--ADMIN)">ADMIN</span>
         <button id="reset" type="button">Reset Done Checks</button>
       </div>
-      <div class="instructions">Check an item when it is complete. The countdown is calculated from your device's local date. Past dates are shaded gray. The nearest upcoming unfinished deadline is outlined in yellow.</div>
-      <div class="footnote">Verified against CGSS AY27 Calendar (7 Dec 26) &amp; H400/L400/X200 Advance Sheets. Pending Canvas release of W300/W400/W500 Block Advance Sheets.</div>
+      <div class="instructions">Check an item when it is complete. Days Out uses your device's local date. Yellow outlines mark all unfinished core items on the next start or due date. Past dates are shaded gray. Turn on Show Admin &amp; Briefs for WFA registration and briefings.</div>
+      <div class="footnote">Checked against the CGSS AY27 Calendar (24 Dec 26), H400, L400 and X200 guidance, and the WFA registration brief. Registration windows may change. Confirm exact cutoffs and additional W-series assignments in Canvas.</div>
     </footer>
   </main>
 
   <script>
     const coreDeadlines = [
+      {date:"2027-01-08", course:"W300", group:"Wseries", title:"Test 1 (issued 4 Jan)", time:"2359"},
       {date:"2027-01-08", course:"W319", group:"Wseries", title:"Information Collection Practicum"},
       {date:"2027-01-11", course:"W349", group:"Wseries", title:"Protection Practicum"},
       {date:"2027-01-14", course:"W329", group:"Wseries", title:"Targeting Practicum"},
+      {date:"2027-01-15", course:"W300", group:"Wseries", title:"CTGL", time:"2359"},
       {date:"2027-01-15", course:"W339", group:"Wseries", title:"Sustainment Practicum"},
+      {date:"2027-01-19", course:"W300", group:"Wseries", title:"Test 2 (issued 7 Jan)", time:"2359"},
       {date:"2027-01-19", course:"H400", group:"H400", title:"Outline & Annotated Bibliography", time:"2359"},
-      {date:"2027-01-21", course:"L400", group:"L400", title:"Midpoint CTGL"},
+      {date:"2027-01-21", course:"L400", group:"L400", title:"Midpoint CTGL", time:"Time TBD"},
       {date:"2027-01-29", course:"W400", group:"Wseries", title:"Exam", time:"0830–0930"},
       {date:"2027-01-29", endDate:"2027-02-05", course:"W419", group:"Wseries", title:"Defensive Ops Planning (MDMP)"},
       {date:"2027-02-18", course:"L400", group:"L400", title:"Exam Essay", time:"0830"},
@@ -196,12 +199,14 @@
       {date:"2027-03-22", endDate:"2027-03-26", course:"W519", group:"Wseries", title:"Offensive Ops (Execute)"},
       {date:"2027-03-29", course:"X200", group:"X200", title:"Oral Board Prep"},
       {date:"2027-03-30", endDate:"2027-04-02", course:"X200", group:"X200", title:"Oral Board"},
-      {date:"2027-04-02", course:"ADMIN", group:"ADMIN", title:"Student AFT (Window: 2, 5, or 6 Apr — TBD)"},
+      {date:"2027-04-02", endDate:"2027-04-06", dayLabel:"2, 5, 6", course:"ADMIN", group:"ADMIN", title:"Student AFT (Window: 2, 5, or 6 Apr — TBD)"},
       {date:"2027-04-07", course:"WFA", group:"WFA", title:"WFA Term I Begins"}
     ];
 
     const adminBriefs = [
+      {date:"2027-01-11", endDate:"2027-01-25", course:"WFA", group:"WFA", title:"Early Registration & Instructor Permission Applications", isBrief:true},
       {date:"2027-01-21", course:"ADMIN", group:"ADMIN", title:"Student Levy Brief (Eisenhower)", time:"1330–1500", isBrief:true},
+      {date:"2027-01-25", endDate:"2027-02-01", course:"WFA", group:"WFA", title:"General Registration", isBrief:true},
       {date:"2027-03-08", course:"ADMIN", group:"ADMIN", title:"PCS Brief — All US Students (Eisenhower)", time:"1330–1500", isBrief:true}
     ];
 
@@ -287,6 +292,9 @@
       if(item.endDate){
         const startMon=startDate.getMonth()+1;
         const endMon=endDate.getMonth()+1;
+        if(item.dayLabel){
+          return `<div class="datebox"><div class="day range-days">${item.dayLabel}</div><div class="mon">${shortMonth[startMon]}</div></div>`;
+        }
         if(startMon===endMon){
           return `<div class="datebox"><div class="day range-days">${startDate.getDate()}–${endDate.getDate()}</div><div class="mon">${shortMonth[startMon]}</div>${timeHtml}</div>`;
         }
@@ -304,19 +312,22 @@
       render();
     });
 
+    let displayedDay;
+    let nextDayTimer;
     function render(){
       const today=localMidnight();
+      displayedDay=today.getTime();
+      const tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
+      clearTimeout(nextDayTimer);
+      nextDayTimer=setTimeout(render,Math.max(1,tomorrow.getTime()-Date.now()+100));
       document.getElementById("today").textContent=today.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"});
 
       const done=loadDone();
-      // Keep the yellow highlight strictly on core academic/AFT deadlines.
-      const futureUnfinished=coreDeadlines
-        .filter(x=>{
-          const end=parseLocalDate(x.endDate||x.date);
-          return !done[dateKey(x)]&&daysBetween(today,end)>=0;
-        })
-        .sort((a,b)=>parseLocalDate(a.date)-parseLocalDate(b.date));
-      const nextKey=futureUnfinished[0]?dateKey(futureUnfinished[0]):null;
+      // Highlight every unfinished core item that starts or falls due on the next date.
+      // An ongoing exercise should not hide a later submission.
+      const nextDate=coreDeadlines
+        .filter(x=>!done[dateKey(x)]&&parseLocalDate(x.date)>=today)
+        .map(x=>x.date).sort()[0];
 
       const visibleDeadlines=getVisibleDeadlines(adminToggle.checked);
       const monthsEl=document.getElementById("months");
@@ -343,7 +354,12 @@
 
             let text,cls="";
             if(isDone){text="DONE"}
-            else if(isInProgress){text="IN PROGRESS";cls="today"}
+            else if(isInProgress){
+              text="IN PROGRESS";
+              if(item.dayLabel)text="TEAM TBD";
+              if(item.course==="WFA")text=diffEnd===0?"CLOSES TODAY":"OPEN";
+              cls="today";
+            }
             else if(diffStart>1){text=diffStart+" DAYS"}
             else if(diffStart===1){text="1 DAY"}
             else if(diffStart===0){text="TODAY";cls="today"}
@@ -354,7 +370,7 @@
             }
 
             const card=document.createElement("article");
-            card.className=`card ${item.group} ${isDone?"done":""} ${isPast?"past":""} ${!item.isBrief&&key===nextKey?"next":""}`;
+            card.className=`card ${item.group} ${isDone?"done":""} ${isPast?"past":""} ${!item.isBrief&&!isDone&&item.date===nextDate?"next":""}`;
             card.innerHTML=`
               ${buildDatebox(item,start,end)}
               <div class="task-main">
@@ -403,6 +419,12 @@
       render();
     });
 
+    // Refresh after a suspended tab misses midnight, including on a DST change.
+    function refreshIfNeeded(){
+      if(!document.hidden&&localMidnight().getTime()!==displayedDay)render();
+    }
+    document.addEventListener("visibilitychange",refreshIfNeeded);
+    window.addEventListener("pageshow",refreshIfNeeded);
     render();
   </script>
 </body>
